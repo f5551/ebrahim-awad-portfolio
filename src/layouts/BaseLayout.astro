@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+
+import type { Locale } from '../content/site';
+
+interface Props {
+  locale: Locale;
+  direction: 'ltr' | 'rtl';
+  title: string;
+  description: string;
+}
+
+const { locale, direction, title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={locale} dir={direction}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
