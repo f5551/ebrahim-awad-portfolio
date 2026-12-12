@@ -11,8 +11,8 @@ export default defineConfig({
     launchOptions: { executablePath },
   },
   webServer: {
-    // Keep the Astro process in the foreground so Playwright can manage its lifetime.
-    command: 'npm run preview -- --ignore-lock --host 127.0.0.1 --port 4322',
+    // Rebuild before previewing. Keep the server in the foreground for Playwright.
+    command: 'npm run build && npm run preview -- --ignore-lock --host 127.0.0.1 --port 4322',
     url: baseURL,
     reuseExistingServer: false,
   },
