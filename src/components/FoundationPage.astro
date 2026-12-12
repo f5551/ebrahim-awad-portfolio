@@ -1,0 +1,23 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+import { siteCopy, type Locale } from '../content/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LanguageNav } from './LanguageNav';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = siteCopy[locale];
+const target: Locale = locale === 'en' ? 'ar' : 'en';
+---
+
+<BaseLayout locale={locale} direction={copy.direction} title={copy.name} description={copy.status}>
+  <main class="mx-auto w-full max-w-3xl space-y-4 px-6 py-16 text-start">
+    <h1 class="text-3xl font-semibold">{copy.name}</h1>
+    <p>{copy.status}</p>
+    <LanguageNav label={copy.languageNavigation} target={target} href={getRelativeLocaleUrl(target)} />
+  </main>
+</BaseLayout>
