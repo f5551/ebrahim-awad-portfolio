@@ -1,6 +1,9 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { siteCopy, type Locale } from '../content/site';
+import Hero from './Hero.astro';
+import SelectedWork from './SelectedWork.astro';
+import CoreImage from './CoreImage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LanguageNav } from './LanguageNav';
 
@@ -25,43 +28,14 @@ const profile = 'https://github.com/f5551';
     </div>
   </header>
   <main class="text-start">
-    <div class="hero-frame">
-    <section class="hero wrap">
-      <div class="intro">
-        <p class="eyebrow">{c.role}</p>
-        <h1>{c.title[0]} <span>{c.title[1]}</span></h1>
-        <p class="lead">{c.intro}</p>
-        <div class="actions">
-          <a class="button primary" href="#work">{c.explore} <span aria-hidden="true">↓</span></a>
-          <a class="button outline" href="#contact">{c.contact} <span class="diagonal" aria-hidden="true">↑</span></a>
-        </div>
-      </div>
-      <img class="core" src="/core.webp" alt="" width="1600" height="1600" fetchpriority="high" />
-      <a class="scroll" href="#work"><i></i>{c.scroll}</a>
-    </section>
-    </div>
-    <section class="wrap block-section" id="work">
-      <h2>{c.work}</h2>
-      <div class="projects">
-        {c.projects.map(([name,problem,solution,stack]) => (
-          <details class="project">
-            <summary>
-              <div class="art" aria-hidden="true">{Array.from({length:24},(_,j) => <i style={'--i:'+j}></i>)}</div>
-              <small>{c.concept}</small>
-              <h3>{name}<span aria-hidden="true">+</span></h3>
-            </summary>
-            <p><b>{c.problem}</b> {problem}</p>
-            <p><b>{c.solution}</b> {solution}</p>
-            <p dir="ltr">{stack}</p>
-          </details>
-        ))}
-      </div>
-    </section>
+    <Hero locale={locale} />
+    <SelectedWork locale={locale} />
     <section id="services" class="wrap block-section split">
       <h2>{c.nav[1]}</h2>
       <div>{c.services.map(([name,benefit]) => <article><h3>{name}</h3><p>{benefit}</p></article>)}</div>
     </section>
     <section class="wrap lab" id="lab">
+      <CoreImage />
       <small>{c.soon}</small><h2>{c.lab}</h2><p>{c.labText}</p>
     </section>
     <section class="wrap block-section split" id="about">

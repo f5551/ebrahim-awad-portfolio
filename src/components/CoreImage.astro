@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import core from '../assets/core.webp';
+
+interface Props { hero?: boolean }
+const { hero = false } = Astro.props;
+const sizes = hero
+  ? '(max-width: 760px) min(111.25vw, 560px), min(57.62vw, 884px)'
+  : '(max-width: 760px) 440px, min(60.2vw, 924px)';
+---
+<Image
+  src={core}
+  alt=""
+  class={hero ? 'core' : undefined}
+  widths={[480, 640, 800, 960, 1280, 1600]}
+  sizes={sizes}
+  quality={85}
+  loading={hero ? 'eager' : 'lazy'}
+  fetchpriority={hero ? 'high' : 'low'}
+/>

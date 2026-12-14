@@ -95,6 +95,7 @@ h3,.bio { font-size:clamp(23px,2.1vw,34px); line-height:1.4 }
 summary { list-style:none }
 summary::-webkit-details-marker { display:none }
 .art {
+  content-visibility:auto;
   height:clamp(210px,24vw,380px); display:grid; place-items:center; overflow:hidden;
   background:radial-gradient(ellipse at bottom,#103a51,var(--surface) 68%); border-radius:var(--radius);
   margin-bottom:22px; transition:filter var(--speed), transform var(--speed);
@@ -114,8 +115,30 @@ summary span { color:var(--primary) }
 .project b { display:block; color:var(--text) }
 .split { grid-template-columns:2fr 3fr }
 article+article { border-top:var(--line); padding-top:26px; margin-top:26px }
-.lab { padding:6%; background:linear-gradient(95deg,#111927 30%,transparent),url(/core.webp) right center/70% auto no-repeat,var(--surface); border-radius:var(--radius) }
-[dir=rtl] .lab { background-position:center,left center; background-image:linear-gradient(265deg,#111927 30%,transparent),url(/core.webp) }
+.lab {
+  padding:6%;
+  background:var(--surface);
+  border-radius:var(--radius);
+  position:relative;
+  overflow:clip;
+  isolation:isolate;
+}
+.lab img {
+  position:absolute;
+  z-index:-2;
+  inset-inline-end:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:70%;
+}
+.lab::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(95deg,#111927 30%,transparent);
+}
+[dir=rtl] .lab::before { transform:scaleX(-1) }
 .lab p { max-width:48%; color:var(--text) }
 .lab h2 { margin-block:14px }
 .mark { opacity:.28 }
@@ -158,8 +181,14 @@ footer { border-top:var(--line) }
   .core { position:relative; inset:auto; width:125%; max-width:560px; margin-block:-5% }
   .projects,.split { grid-template-columns:1fr; gap:32px }
   .split h2 { margin:0 }
-  .lab { padding:28px 20px 240px; background-size:100% 100%,440px; background-position:center,center bottom -110px }
-  .lab,[dir=rtl] .lab { background-image:linear-gradient(#111927 38%,transparent 70%),url(/core.webp); background-position:center,center bottom -110px }
+  .lab { padding:28px 20px 240px }
+  .lab img {
+    width:440px;
+    max-width:none;
+    inset:auto calc(50% - 220px) -110px;
+    transform:none;
+  }
+  .lab::before { background:linear-gradient(#111927 38%,transparent 70%) }
   .lab p { max-width:100% }
   ol { gap:0 }
   ol li { display:flex; gap:22px; align-items:center }
@@ -167,7 +196,7 @@ footer { border-top:var(--line) }
 }
 @keyframes enter { from { opacity:0; transform:translateY(10px) } }
 @media(prefers-reduced-motion:no-preference) {
-  .intro,.mobile[open] nav,.project[open] p { animation:enter .5s ease-out }
+  .mobile[open] nav,.project[open] p { animation:enter .5s ease-out }
 }
 @media(prefers-reduced-motion:reduce) {
   * { transition:none!important }

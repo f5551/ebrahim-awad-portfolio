@@ -20,6 +20,12 @@ const { locale, direction, title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/ea.svg" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
+      href="/fonts/space-grotesk-latin-wght-normal.woff2" />
+    {locale === 'ar' && [400, 700].map(weight => (
+      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
+        href={`/fonts/ibm-plex-sans-arabic-arabic-${weight}-normal.woff2`} />
+    ))}
     <title>{title}</title>
   </head>
   <body>
