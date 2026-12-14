@@ -1,20 +1,65 @@
 ---
 import { Image } from 'astro:assets';
 import core from '../assets/core.webp';
-
-interface Props { hero?: boolean }
-const { hero = false } = Astro.props;
-const sizes = hero
-  ? '(max-width: 760px) min(111.25vw, 560px), min(57.62vw, 884px)'
-  : '(max-width: 760px) 440px, min(60.2vw, 924px)';
 ---
-<Image
-  src={core}
-  alt=""
-  class={hero ? 'core' : undefined}
-  widths={[480, 640, 800, 960, 1280, 1600]}
-  sizes={sizes}
-  quality={85}
-  loading={hero ? 'eager' : 'lazy'}
-  fetchpriority={hero ? 'high' : 'low'}
-/>
+<div class="sculpture" aria-hidden="true">
+  <Image
+    src={core}
+    alt=""
+    widths={[480, 640, 800, 960, 1280, 1600]}
+    sizes="(max-width: 760px) min(111.25vw, 560px), min(57.62vw, 884px)"
+    quality={85}
+    loading="eager"
+    fetchpriority="high"
+  />
+  <canvas width="1024" height="1024"></canvas>
+</div>
+
+<style>
+  canvas { position:absolute; inset:0; width:100%; height:100% }
+  @media (prefers-reduced-motion: reduce) {
+    canvas { display:none }
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('.sculpture canvas');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 900px)');
+  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+
+  if (canvas && !device.connection?.saveData && (device.deviceMemory ?? 8) >= 4 &&
+      navigator.hardwareConcurrency >= 4 && 'WebGL2RenderingContext' in window) {
+    let visible = false;
+    let scene: { play: () => void; pause: () => void } | undefined;
+    let loading = false;
+
+    async function updateScene() {
+      if (!visible || document.hidden || !motion.matches) {
+        scene?.pause();
+        return;
+      }
+      if (scene) {
+        scene.play();
+      } else if (!loading && canvas) {
+        loading = true;
+        try {
+          const { createPaths } = await import('../animations/paths');
+          scene = createPaths(canvas);
+          if (scene) updateScene();
+        } catch {
+          // The responsive static render stays visible if the optional module cannot load.
+          canvas.hidden = true;
+        }
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateScene();
+    });
+    window.addEventListener('load', () => observer.observe(canvas), { once:true });
+    if (document.readyState === 'complete') observer.observe(canvas);
+    document.addEventListener('visibilitychange', updateScene);
+    motion.addEventListener('change', updateScene);
+  }
+</script>

@@ -1,0 +1,40 @@
+---
+import { siteCopy, profiles, type Locale } from '../content/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = siteCopy[locale];
+---
+<section id="contact" class="wrap block-section">
+  <h2>{c.invitation}</h2>
+  <p>{c.brief}</p>
+  <div class="actions">
+    <a class="button primary" href={profiles.upwork}>
+      {c.hire} <span class="diagonal" aria-hidden="true">↑</span>
+    </a>
+    <a class="button outline" href={profiles.github}>
+      GitHub <span class="diagonal" aria-hidden="true">↑</span>
+    </a>
+  </div>
+</section>
+<footer class="wrap bar">
+  <div class="brand"><img src="/ea.svg" alt="" width="38" height="24"/>{c.name}</div>
+  <a href="#top">{c.top} ↑</a>
+</footer>
+<style>
+  #contact {
+    text-align:center;
+    position:relative;
+    isolation:isolate;
+    background:radial-gradient(ellipse at 50% 130%,var(--bloom),transparent 68%);
+  }
+  h2 { margin-bottom:var(--unit-3) }
+  p { max-width:52ch; margin:auto; text-wrap:balance }
+  .actions { justify-content:center; flex-wrap:wrap }
+  footer { border-top:var(--line) }
+  footer a { padding-block:var(--unit-3) }
+  @media(max-width:480px) {
+    .actions { flex-direction:column }
+    .button { width:100% }
+    footer .brand img { display:none }
+  }
+</style>

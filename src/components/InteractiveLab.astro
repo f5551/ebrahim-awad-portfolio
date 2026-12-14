@@ -1,0 +1,245 @@
+---
+import type { Locale } from '../content/site';
+import { labCopy } from '../content/lab';
+
+interface Props { locale: Locale }
+const copy = labCopy[Astro.props.locale];
+const simulations = Object.entries(copy.simulations);
+---
+<section id="lab" class="wrap block-section" aria-labelledby="lab-title">
+  <div class="lab-heading">
+    <h2 id="lab-title">{copy.title}</h2>
+    <p>{copy.description}</p>
+  </div>
+
+  <div class="lab-console">
+    <div class="lab-switch" role="radiogroup" aria-label={copy.modeLabel}>
+      {simulations.map(([id, simulation], index) => (
+        <label>
+          <input type="radio" name="simulation" value={id} checked={index === 0} />
+          {simulation.name}
+        </label>
+      ))}
+    </div>
+
+    {simulations.map(([id, simulation]) => (
+      <div class="lab-pane" data-mode={id}>
+        <div class="lab-controls">
+          <h3 id={`prompt-${id}`}>{simulation.prompt}</h3>
+          <div class="lab-input" role="radiogroup" aria-labelledby={`prompt-${id}`}>
+            {simulation.examples.map((example, index) => (
+              <label>
+                <input type="radio" name={id} value={index} checked={index === 0} />
+                {example.input}
+              </label>
+            ))}
+          </div>
+          <button type="button" hidden class="button primary">
+            {copy.controls.map((caption, index) => <span hidden={index !== 0}>{caption}</span>)}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 1 14 8 3 15Z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <ol class="lab-path" aria-labelledby={`prompt-${id}`}>
+          {simulation.steps.map((step, index) => (
+            <li>
+              <span class="node" aria-hidden="true">{index + 1}</span>
+              <div>
+                <strong>{step}</strong>
+                <p>{simulation.examples.map(example => <span>{example.outputs[index]}</span>)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+    <div role="status" class="sr-only"></div>
+  </div>
+</section>
+
+<script>
+  const lab = document.querySelector<HTMLElement>('.lab-console');
+  if (lab) {
+    const status = lab.querySelector<HTMLElement>('[role="status"]')!;
+    for (const pane of lab.querySelectorAll<HTMLElement>('.lab-pane')) {
+      const steps = pane.querySelectorAll('li');
+      const button = pane.querySelector('button')!;
+      const captions = button.querySelectorAll('span');
+
+      // The static page shows the entire trace. Reveal it incrementally only after setup.
+      function showProgress(count: number) {
+        steps.forEach((step, index) => {
+          step.querySelector('p')!.hidden = index >= count;
+          step.classList.toggle('complete', index < count);
+        });
+        captions.forEach((caption, index) => caption.hidden = index !== count);
+        status.textContent = count ? steps[count - 1].innerText : '';
+      }
+
+      let count = 0;
+      lab.addEventListener('change', () => {
+        count = 0;
+        showProgress(count);
+      });
+      button.addEventListener('click', () => {
+        count = count === steps.length ? 0 : count + 1;
+        showProgress(count);
+      });
+      showProgress(count);
+      button.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .lab-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    margin-block-end: var(--gap);
+  }
+  .lab-heading h2 { margin: 0 }
+  .lab-heading p { max-width: 52ch; font-size: 1rem }
+  .lab-console {
+    --inset: clamp(1.25rem, 3.3vw, 3.5rem);
+    --signal: color-mix(in srgb, var(--primary) 45%, var(--surface));
+    border: var(--line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 58%, var(--bg));
+  }
+  .lab-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: var(--line);
+  }
+  label {
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    color: var(--muted);
+    transition: color var(--speed), background var(--speed), border-color var(--speed);
+  }
+  label:hover { color: var(--text) }
+  label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px }
+  .lab-switch label {
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(.82rem, 1.7vw, 1.1rem);
+    font-weight: 700;
+    padding: 1rem .25rem;
+  }
+  .lab-switch label:has(:checked) {
+    background: linear-gradient(transparent, color-mix(in srgb, var(--primary) 9%, transparent));
+    color: var(--primary);
+    box-shadow: inset 0 -2px var(--primary);
+  }
+  .lab-switch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .lab-pane {
+    display: grid;
+    grid-template-columns: 45% 1fr;
+  }
+  .lab-console:has([value="rag"]:checked) .lab-pane:not([data-mode="rag"]),
+  .lab-console:has([value="agent"]:checked) .lab-pane:not([data-mode="agent"]),
+  .lab-console:has([value="workflow"]:checked) .lab-pane:not([data-mode="workflow"]),
+  .lab-pane:has([value="0"]:checked) p span:last-child,
+  .lab-pane:has([value="1"]:checked) p span:first-child {
+    display: none;
+  }
+  .lab-controls { padding: var(--inset) }
+  .lab-input {
+    display: grid;
+    gap: .75rem;
+    margin-block: 1.4rem 1.8rem;
+  }
+  .lab-input label {
+    gap: .8rem;
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    padding: .9rem 1rem;
+  }
+  .lab-input label:has(:checked) { border-color: var(--signal); color: var(--text) }
+  .lab-input input {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--primary);
+    color-scheme: dark;
+  }
+  .lab-controls button:not([hidden]) { display: inline-flex; cursor: pointer }
+  .lab-controls button { transition: transform var(--speed), background var(--speed) }
+  .lab-controls button span { font: inherit }
+  .lab-controls button:active { transform: scale(.97) }
+  .lab-controls button:has(span:last-of-type:not([hidden])) svg { display: none }
+  .lab-path {
+    display: grid;
+    align-content: center;
+    gap: 0;
+    border-inline-start: var(--line);
+    padding: var(--inset);
+    margin: 0;
+    background:
+      radial-gradient(color-mix(in srgb, var(--muted) 12%, transparent) 1px, transparent 1px) 0 0 / 18px 18px,
+      radial-gradient(ellipse at bottom, color-mix(in srgb, var(--accent) 10%, transparent), transparent 80%);
+  }
+  .lab-path li {
+    position: relative;
+    display: flex;
+    align-items: start;
+    gap: 1.1rem;
+    border: 0;
+    padding: 0;
+  }
+  .lab-path li:not(:last-child) { padding-block-end: 2rem }
+  .lab-path li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 1.25rem;
+    inset-block: 2.5rem 0;
+    border-inline-start: var(--line);
+    transition: border-color var(--speed);
+  }
+  .lab-path li.complete::before { border-color: var(--signal) }
+  .lab-path strong { display: block; padding-block-start: .35rem }
+  .lab-path p { font-size: 1rem; margin-top: .35rem }
+  .node {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: var(--line);
+    color: var(--muted);
+    background: var(--surface);
+    transition: color var(--speed), border-color var(--speed);
+  }
+  .complete .node { border-color: var(--signal); color: var(--primary) }
+  @media (prefers-reduced-motion: no-preference) {
+    .complete p { animation: reveal-step var(--speed) ease-out }
+  }
+  @keyframes reveal-step {
+    from { opacity: .3; transform: translateY(5px) }
+  }
+  @media (max-width: 850px) {
+    .lab-heading { flex-direction: column; align-items: start }
+    .lab-pane { grid-template-columns: 1fr }
+    .lab-path { border-inline-start: 0; border-top: var(--line) }
+    .lab-controls button { width: 100% }
+    .lab-path li { gap: .75rem }
+    .lab-path li:not(:last-child) { padding-block-end: 1.25rem }
+  }
+</style>

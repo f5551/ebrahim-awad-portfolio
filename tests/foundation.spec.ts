@@ -42,9 +42,15 @@ async function expectNoHorizontalOverflow(page: Page, viewportWidth: number) {
   expect(contentWidth).toBeLessThanOrEqual(layoutWidth);
 }
 
-for (const width of [320, 390]) {
+for (const width of [320, 360, 390, 430]) {
   test.describe(`mobile at ${width}px`, () => {
-    test.use({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    test.use({
+      viewport: { width, height: 800 },
+      hasTouch: true,
+      isMobile: async ({ browserName }, use) => {
+        await use(browserName !== 'firefox');
+      },
+    });
 
     test('switches languages in both directions without horizontal overflow', async ({ page }) => {
       const [english, arabic] = locales;
@@ -89,10 +95,12 @@ for (const locale of locales) {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(locale.path);
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.header-contact')).toBeHidden();
     await page.locator('.mobile summary').click();
     await page.locator('.mobile a[href="#work"]').click();
     await expect(page).toHaveURL(locale.path + '#work');
     await expect(page.locator('.mobile nav')).toBeHidden();
+    await expect(page.locator('#work details')).toHaveCount(4);
     for (const project of await page.locator('#work details').all()) {
       await project.locator('summary').click();
       await expect(project.locator('p').first()).toBeVisible();
@@ -100,7 +108,8 @@ for (const locale of locales) {
     }
     await page.locator('.actions a[href="#contact"]').click();
     await expect(page).toHaveURL(locale.path + '#contact');
-    await expect(page.locator('#contact a')).toHaveAttribute('href', 'https://github.com/f5551');
+    await expect(page.locator('#contact a.outline')).toHaveAttribute('href', 'https://github.com/f5551');
+    await expect(page.locator('#contact a.primary')).toHaveAttribute('href', 'https://www.upwork.com/freelancers/~01092f434c4ba7bb66');
     expect(errors).toEqual([]);
   });
 }

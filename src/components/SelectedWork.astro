@@ -1,23 +1,61 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import { siteCopy, type Locale } from '../content/site';
+import { projects } from '../content/projects';
+import ProjectImage from './ProjectImage.astro';
 
 interface Props { locale: Locale }
-const c = siteCopy[Astro.props.locale];
+const { locale } = Astro.props;
+const c = siteCopy[locale];
 ---
 <section class="wrap block-section" id="work">
   <h2>{c.work}</h2>
   <div class="projects">
-    {c.projects.map(([name,problem,solution,stack]) => (
-      <details class="project">
-        <summary>
-          <div class="art" aria-hidden="true">{Array.from({length:24},(_,j) => <i style={'--i:'+j}></i>)}</div>
-          <small>{c.concept}</small>
-          <h3>{name}<span aria-hidden="true">+</span></h3>
-        </summary>
-        <p><b>{c.problem}</b> {problem}</p>
-        <p><b>{c.solution}</b> {solution}</p>
-        <p dir="ltr">{stack}</p>
-      </details>
+    {projects.map(project => (
+      <article class="project">
+        <a href={getRelativeLocaleUrl(locale, 'work/' + project.slug)} aria-labelledby={project.slug}>
+          <ProjectImage {project} {locale} />
+          <small>{project[locale].category}</small>
+          <h3 id={project.slug}>
+            <bdi lang="en">{project.name}</bdi>
+            <span aria-hidden="true" class="diagonal">↑</span>
+          </h3>
+        </a>
+        <p>{project[locale].summary}</p>
+        <div class="project-actions">
+          <a class="text-link" href={getRelativeLocaleUrl(locale, 'work/' + project.slug)}>
+            {c.readCase}<span class="sr-only"> — {project.name}</span>
+          </a>
+          <details>
+            <summary>{c.technologies}</summary>
+            <p dir="ltr">{project.stack.join(' · ')}</p>
+          </details>
+        </div>
+      </article>
     ))}
   </div>
 </section>
+<style>
+  .projects {
+    display:grid;
+    grid-template-columns:1.06fr 1fr;
+    align-items:start;
+    gap:var(--space) 6%;
+  }
+  .project { min-width:0 }
+  .project:nth-child(2n) { margin-block-start:var(--gap) }
+  .project:nth-child(2),.project:nth-child(3) { --tone:var(--accent) }
+  .project > a { display:block }
+  small { display:block; margin-block:var(--unit-5) var(--unit-2) }
+  h3 { display:flex; justify-content:space-between; gap:var(--unit-3); margin-bottom:var(--unit-3); align-items:center }
+  .diagonal { font-size:1.5rem; font-weight:400 }
+  .project-actions { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 var(--unit-6); margin-top:var(--unit-2) }
+  summary { display:flex; align-items:center; min-height:44px; color:var(--muted) }
+  summary::after { content:'+'; margin-inline-start:var(--unit-2) }
+  [open] summary::after { content:'−' }
+  details p { font-size:.95rem; text-align:inherit }
+  @media(max-width:760px) {
+    .projects { grid-template-columns:1fr; gap:var(--unit-10) }
+    .project:nth-child(2n) { margin-block-start:0 }
+  }
+</style>
