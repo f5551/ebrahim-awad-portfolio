@@ -15,6 +15,18 @@ const tools = ['Python', 'TypeScript', 'React', 'Astro', 'n8n', 'MCP', 'OCR', 'R
 <BaseLayout locale={locale} direction={c.direction} title={c.name + ' — ' + c.role} description={c.intro}>
   <SiteHeader locale={locale} />
   <main class="text-start">
+    <script is:inline>
+      // Split the first mobile layout. Restore normal painting at idle, including
+      // offscreen content for full-page captures. Preserve anchor and history jumps.
+      if (!location.hash && matchMedia('(max-width: 760px)').matches &&
+          'requestIdleCallback' in window && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+        const main = document.currentScript.parentElement;
+        const finish = () => main.classList.remove('initial-layout');
+        main.classList.add('initial-layout');
+        addEventListener('load', () => requestIdleCallback(finish, { timeout: 500 }), { once: true });
+        main.addEventListener('click', finish, { once: true, capture: true });
+      }
+    </script>
     <Hero locale={locale} />
     <SelectedWork locale={locale} />
     <section id="services" class="wrap block-section split">
@@ -87,6 +99,11 @@ const tools = ['Python', 'TypeScript', 'React', 'Astro', 'n8n', 'MCP', 'OCR', 'R
     ol li:last-child { padding-bottom:0 }
   }
   @media(max-width:760px) {
+    .initial-layout :global(.block-section) {
+      content-visibility:auto;
+      contain-intrinsic-block-size:auto 700px;
+    }
+    .initial-layout :global(#work) { contain-intrinsic-block-size:auto 2000px }
     .service-title { position:static }
     .signature img { display:none }
     .signature h2 { margin:0 }

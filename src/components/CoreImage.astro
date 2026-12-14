@@ -57,9 +57,18 @@ import core from '../assets/core.webp';
       visible = entry.isIntersecting;
       updateScene();
     });
-    window.addEventListener('load', () => observer.observe(canvas), { once:true });
-    if (document.readyState === 'complete') observer.observe(canvas);
+    function syncMotion() {
+      if (motion.matches && canvas) {
+        observer.observe(canvas);
+      } else {
+        observer.disconnect();
+        visible = false;
+        scene?.pause();
+      }
+    }
+    if (document.readyState === 'complete') syncMotion();
+    else window.addEventListener('load', syncMotion, { once:true });
     document.addEventListener('visibilitychange', updateScene);
-    motion.addEventListener('change', updateScene);
+    motion.addEventListener('change', syncMotion);
   }
 </script>

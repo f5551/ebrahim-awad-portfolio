@@ -30,6 +30,15 @@ npm run preview -- --ignore-lock --host 127.0.0.1 --port 4321
 
 The review build needs no public URL. When a production domain has been approved, set `SITE_URL` to its HTTPS origin in the build environment. Omit paths, credentials, queries and fragments. This enables canonical links, hreflang alternates, absolute Open Graph URLs, social images, `sitemap.xml` and `robots.txt`. Keep it unset for local reviews. Build with `npm ci --engine-strict` and `npm run build`. Serve `dist/` at the domain root with directory indexes and trailing slashes. Use short cache lifetimes for HTML and immutable caching for hashed assets in `_astro/`. No deployment workflow is configured.
 
+For a release build, export the approved origin in the shell or use the host’s build environment. The Astro config reads `process.env.SITE_URL`. The example below stops if the variable is missing.
+
+```sh
+npm ci --engine-strict
+SITE_URL="${SITE_URL:?Set the approved HTTPS origin}" npm run build
+```
+
+Check that the ten canonical URLs and their English, Arabic and x-default links use the intended origin. Verify `dist/robots.txt`, `dist/sitemap.xml` and the social images before uploading the contents of `dist/`. The Playwright command also builds into `dist/`, so always generate the release build after testing.
+
 ## Validation
 
 ```sh
@@ -64,9 +73,9 @@ For comparisons, alternate routes, run three audits per route on an otherwise id
 
 ### Dependency audit
 
-Run `npm audit` for the full dependency tree and `npm audit --omit=dev` for production dependencies. On 2026-12-14, both runs reported four moderate package entries and zero low, high, or critical entries. The affected chain is Astro → SVGO → `css-select` and `css-what`. The underlying advisories are in `css-what` 7.0.0. [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) · [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) · [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff)
+Run `npm audit` and `npm audit --omit=dev`. The release candidate uses a scoped npm override for `svgo > css-what` 8.1.0, including its use by css-select. SVGO 4.1.0 currently requests version 7, which has no patched 7.x release. The override keeps Astro 7.5.1 and requires the documented Node version. Both audits reported zero findings on 2026-12-14. Revisit the override when SVGO updates its declared range. Check optimized SVG output, run both audits, and repeat the browser matrix when removing it.
 
-The suggested automatic fix would downgrade Astro from 7.5.1 to 5.15.9. This branch retains the current dependency tree pending a compatible upstream fix. The affected packages are in the production dependency tree used to build the site, and hosting serves the generated static files.
+[GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) · [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) · [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff)
 
 ## Project structure
 
