@@ -43,7 +43,15 @@ const image = project.image;
     box-shadow:var(--shadow-deep);
     transition:transform var(--slow) var(--ease);
   }
-  .project-frame:not(.full) img { position:absolute; inset:7%; width:86%; height:86%; object-fit:contain; box-shadow:none; filter:drop-shadow(0 14px 18px #0006) }
+  .project-frame:not(.full) { content-visibility:auto }
+  .project-frame:not(.full) img {
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:auto;
+    max-width:86%;
+    max-height:86%;
+  }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
     :global(a:is(:hover,:focus-visible)) .project-frame img { transform:scale(1.045) }
   }

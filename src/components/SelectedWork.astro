@@ -13,9 +13,9 @@ const c = siteCopy[locale];
   <div class="projects">
     {projects.map(project => (
       <article class="project">
-        <a href={getRelativeLocaleUrl(locale, 'work/' + project.slug)} aria-labelledby={project.slug}>
+        <a href={getRelativeLocaleUrl(locale, 'work/' + project.slug)} aria-labelledby={`category-${project.slug} ${project.slug}`}>
           <ProjectImage {project} {locale} />
-          <small>{project[locale].category}</small>
+          <small id={`category-${project.slug}`}>{project[locale].category}</small>
           <h3 id={project.slug}>
             <bdi lang="en">{project.name}</bdi>
             <span aria-hidden="true" class="diagonal">↑</span>

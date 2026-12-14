@@ -19,7 +19,11 @@ for (const lang of ['en', 'ar']) {
       });
       await page.goto(home);
       const path = 'work/' + project.slug + '/';
-      await page.locator('#work').getByRole('link', { name: project.name, exact: true }).click();
+      const preview = page.locator('#work').getByRole('link').filter({
+        has: page.getByRole('heading', { name: project.name, exact: true }),
+      });
+      await expect(preview).toHaveAccessibleName(new RegExp(project.name + '$'));
+      await preview.click();
       await expect(page).toHaveURL(home + path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.name);
       await expect(page.locator('article li').first()).toBeVisible();
