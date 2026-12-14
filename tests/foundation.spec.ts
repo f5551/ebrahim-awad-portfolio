@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const locales = [
-  { path: '/', lang: 'en', dir: 'ltr', heading: 'Ebrahim Awad Portfolio', label: 'English' },
-  { path: '/ar/', lang: 'ar', dir: 'rtl', heading: 'الموقع الشخصي لإبراهيم عوض', label: 'العربية' },
+  { path: '/', lang: 'en', dir: 'ltr', heading: 'Building Intelligence. Creating Impact.', label: 'English' },
+  { path: '/ar/', lang: 'ar', dir: 'rtl', heading: 'أبني حلولًا ذكية تصنع أثرًا حقيقيًا.', label: 'العربية' },
 ] as const;
 
 for (const { path, lang, dir, heading } of locales) {
@@ -76,5 +76,31 @@ for (const [source, target] of [locales, [locales[1], locales[0]]] as const) {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(target.path);
     await expect(page.locator('html')).toHaveAttribute('lang', target.lang);
+  });
+}
+
+for (const locale of locales) {
+  test(`${locale.lang} mobile navigation and project disclosures`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(locale.path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('.mobile summary').click();
+    await page.locator('.mobile a[href="#work"]').click();
+    await expect(page).toHaveURL(locale.path + '#work');
+    await expect(page.locator('.mobile nav')).toBeHidden();
+    for (const project of await page.locator('#work details').all()) {
+      await project.locator('summary').click();
+      await expect(project.locator('p').first()).toBeVisible();
+      await expectNoHorizontalOverflow(page, 320);
+    }
+    await page.locator('.actions a[href="#contact"]').click();
+    await expect(page).toHaveURL(locale.path + '#contact');
+    await expect(page.locator('#contact a')).toHaveAttribute('href', 'https://github.com/f5551');
+    expect(errors).toEqual([]);
   });
 }
