@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const locales = [
-  { path: '/', lang: 'en', dir: 'ltr', heading: 'Ebrahim Awad Portfolio', label: 'English' },
-  { path: '/ar/', lang: 'ar', dir: 'rtl', heading: 'الموقع الشخصي لإبراهيم عوض', label: 'العربية' },
+  { path: '/', lang: 'en', dir: 'ltr', heading: 'Building Intelligence. Creating Impact.', label: 'English' },
+  { path: '/ar/', lang: 'ar', dir: 'rtl', heading: 'أبني حلولًا ذكية تصنع أثرًا حقيقيًا.', label: 'العربية' },
 ] as const;
 
 for (const { path, lang, dir, heading } of locales) {
@@ -42,9 +42,15 @@ async function expectNoHorizontalOverflow(page: Page, viewportWidth: number) {
   expect(contentWidth).toBeLessThanOrEqual(layoutWidth);
 }
 
-for (const width of [320, 390]) {
+for (const width of [320, 360, 390, 430]) {
   test.describe(`mobile at ${width}px`, () => {
-    test.use({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    test.use({
+      viewport: { width, height: 800 },
+      hasTouch: true,
+      isMobile: async ({ browserName }, use) => {
+        await use(browserName !== 'firefox');
+      },
+    });
 
     test('switches languages in both directions without horizontal overflow', async ({ page }) => {
       const [english, arabic] = locales;
@@ -76,5 +82,34 @@ for (const [source, target] of [locales, [locales[1], locales[0]]] as const) {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(target.path);
     await expect(page.locator('html')).toHaveAttribute('lang', target.lang);
+  });
+}
+
+for (const locale of locales) {
+  test(`${locale.lang} mobile navigation and project disclosures`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(locale.path);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.header-contact')).toBeHidden();
+    await page.locator('.mobile summary').click();
+    await page.locator('.mobile a[href="#work"]').click();
+    await expect(page).toHaveURL(locale.path + '#work');
+    await expect(page.locator('.mobile nav')).toBeHidden();
+    await expect(page.locator('#work details')).toHaveCount(4);
+    for (const project of await page.locator('#work details').all()) {
+      await project.locator('summary').click();
+      await expect(project.locator('p').first()).toBeVisible();
+      await expectNoHorizontalOverflow(page, 320);
+    }
+    await page.locator('.actions a[href="#contact"]').click();
+    await expect(page).toHaveURL(locale.path + '#contact');
+    await expect(page.locator('#contact a.outline')).toHaveAttribute('href', 'https://github.com/f5551');
+    await expect(page.locator('#contact a.primary')).toHaveAttribute('href', 'https://www.upwork.com/freelancers/~01092f434c4ba7bb66');
+    expect(errors).toEqual([]);
   });
 }

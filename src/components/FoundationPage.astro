@@ -1,23 +1,111 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n';
-
 import { siteCopy, type Locale } from '../content/site';
+import SiteHeader from './SiteHeader.astro';
+import Hero from './Hero.astro';
+import SelectedWork from './SelectedWork.astro';
+import InteractiveLab from './InteractiveLab.astro';
+import Contact from './Contact.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { LanguageNav } from './LanguageNav';
 
-interface Props {
-  locale: Locale;
-}
-
+interface Props { locale: Locale }
 const { locale } = Astro.props;
-const copy = siteCopy[locale];
-const target: Locale = locale === 'en' ? 'ar' : 'en';
+const c = siteCopy[locale];
+const tools = ['Python', 'TypeScript', 'React', 'Astro', 'n8n', 'MCP', 'OCR', 'RAG'];
 ---
-
-<BaseLayout locale={locale} direction={copy.direction} title={copy.name} description={copy.status}>
-  <main class="mx-auto w-full max-w-3xl space-y-4 px-6 py-16 text-start">
-    <h1 class="text-3xl font-semibold">{copy.name}</h1>
-    <p>{copy.status}</p>
-    <LanguageNav label={copy.languageNavigation} target={target} href={getRelativeLocaleUrl(target)} />
+<BaseLayout locale={locale} direction={c.direction} title={c.name + ' — ' + c.role} description={c.intro}>
+  <SiteHeader locale={locale} />
+  <main class="text-start">
+    <script is:inline>
+      // Split the first mobile layout. Restore normal painting at idle, including
+      // offscreen content for full-page captures. Preserve anchor and history jumps.
+      if (!location.hash && matchMedia('(max-width: 760px)').matches &&
+          'requestIdleCallback' in window && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+        const main = document.currentScript.parentElement;
+        const finish = () => main.classList.remove('initial-layout');
+        main.classList.add('initial-layout');
+        addEventListener('load', () => requestIdleCallback(finish, { timeout: 500 }), { once: true });
+        main.addEventListener('click', finish, { once: true, capture: true });
+      }
+    </script>
+    <Hero locale={locale} />
+    <SelectedWork locale={locale} />
+    <section id="services" class="wrap block-section split">
+      <div class="service-title">
+        <h2>{c.nav[1]}</h2>
+        <p>{c.servicesLead}</p>
+        <a class="text-link" href="#contact">{c.servicesLink} <span aria-hidden="true">↓</span></a>
+      </div>
+      <div>
+        {c.services.map(([name,benefit], index) => (
+          <article>
+            <small aria-hidden="true" dir="ltr">{String(index + 1).padStart(2,'0')}</small>
+            <div><h3>{name}</h3><p>{benefit}</p></div>
+          </article>
+        ))}
+      </div>
+    </section>
+    <InteractiveLab locale={locale} />
+    <section class="wrap block-section split" id="about">
+      <div class="signature">
+        <h2>{c.about}</h2>
+        <img src="/ea.svg" alt="" width="220" height="138" />
+      </div>
+      <div>
+        <p class="bio">{c.bio}</p>
+        <p>{c.approach}</p>
+        <h3>{c.stack}</h3>
+        <ul class="tags">{tools.map(name => <li dir="ltr">{name}</li>)}</ul>
+      </div>
+    </section>
+    <section class="wrap block-section" id="process">
+      <h2>{c.process}</h2>
+      <ol>
+        {c.stages.map(([stage,description],i) => (
+          <li>
+            <small dir="ltr">0{i+1}</small>
+            <h3>{stage}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   </main>
+  <Contact locale={locale} />
 </BaseLayout>
+
+<style>
+  .service-title { position:sticky; top:var(--gap) }
+  .service-title p { max-width:28ch; margin-bottom:var(--unit-5) }
+  article { display:flex; gap:var(--gap) }
+  article+article { border-top:var(--line); padding-top:var(--unit-7); margin-top:var(--unit-7) }
+  article small { margin-top:.7em }
+  article p, li p { margin-top:var(--unit-2) }
+  .signature img { width:48%; opacity:.28; transform:rotate(-8deg); margin-top:var(--space) }
+  .bio { color:var(--text); font-size:var(--subheading); margin-bottom:var(--unit-4); line-height:1.45 }
+  #about h3 { margin-top:var(--unit-7); font-size:1.25rem }
+  ol { display:grid; grid-template-columns:repeat(5,1fr) }
+  ol li { position:relative; padding-block-start:var(--unit-6); padding-inline-end:var(--unit-5); border-top:var(--line) }
+  ol li::before {
+    content:''; position:absolute; top:-5px; inset-inline-start:0;
+    width:9px; height:9px; border-radius:50%; background:var(--primary); box-shadow:0 0 16px var(--primary);
+  }
+  ol h3 { font-size:1.4rem; margin-top:var(--unit-3) }
+  ol p { font-size:1rem }
+  @media(max-width:960px) {
+    ol { display:block; margin-inline-start:6px }
+    ol li { padding:0; padding-inline-start:var(--unit-6); padding-bottom:var(--unit-7); border:none; border-inline-start:var(--line) }
+    ol li::before { top:.6em; inset-inline-start:-5px }
+    ol h3 { margin:0; display:inline-block; margin-inline-start:var(--unit-3) }
+    ol li:last-child { padding-bottom:0 }
+  }
+  @media(max-width:760px) {
+    .initial-layout :global(.block-section) {
+      content-visibility:auto;
+      contain-intrinsic-block-size:auto 700px;
+    }
+    .initial-layout :global(#work) { contain-intrinsic-block-size:auto 2000px }
+    .service-title { position:static }
+    .signature img { display:none }
+    .signature h2 { margin:0 }
+  }
+</style>

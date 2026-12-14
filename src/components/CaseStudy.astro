@@ -1,0 +1,85 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { projects, type Project } from '../content/projects';
+import { siteCopy, type Locale } from '../content/site';
+import SiteHeader from './SiteHeader.astro';
+import ProjectImage from './ProjectImage.astro';
+import Contact from './Contact.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props { project: Project; locale: Locale }
+const { project, locale } = Astro.props;
+const c = siteCopy[locale];
+const content = project[locale];
+const index = projects.findIndex(item => item.slug === project.slug);
+const next = projects[(index + 1) % projects.length];
+---
+<BaseLayout
+  locale={locale}
+  direction={c.direction}
+  title={project.name + ' — ' + c.name}
+  description={content.summary}
+  image={project.image}
+>
+  <SiteHeader locale={locale} path={'work/' + project.slug} />
+  <main class="wrap">
+    <article>
+      <div class="overview">
+        <a class="back" href={getRelativeLocaleUrl(locale) + '#work'}>
+          <span aria-hidden="true">←</span> {c.back}
+        </a>
+        <p class="eyebrow">{content.category}</p>
+        <h1><bdi lang="en">{project.name}</bdi></h1>
+        <p class="lead">{content.summary}</p>
+        <div class="actions">
+          {project.demo && <a href={project.demo} class="button primary">{c.demo}<span class="diagonal" aria-hidden="true">↑</span></a>}
+          {project.repo && <a href={project.repo} class:list={['button',project.demo ? 'outline' : 'primary']}>{c.source}<span class="diagonal" aria-hidden="true">↑</span></a>}
+        </div>
+        {content.demoNote && <p class="note">{content.demoNote}</p>}
+      </div>
+      <ProjectImage project={project} locale={locale} full />
+      <div class="story">
+        <div><h2>{c.problem}</h2><p>{content.problem}</p></div>
+        <div><h2>{c.solution}</h2><p>{content.solution}</p></div>
+      </div>
+      <section class="split block-section">
+        <h2>{c.features}</h2>
+        <ul class="features">
+          {content.features.map(feature => <li>{feature}</li>)}
+        </ul>
+      </section>
+      <section class="split block-section">
+        <h2>{c.technologies}</h2>
+        <ul class="tags">{project.stack.map(name => <li dir="ltr">{name}</li>)}</ul>
+      </section>
+    </article>
+    <a class="next" href={getRelativeLocaleUrl(locale, 'work/' + next.slug)}>
+      <small>{c.next}</small><bdi lang="en">{next.name}</bdi><span aria-hidden="true">→</span>
+    </a>
+  </main>
+  <Contact locale={locale}/>
+</BaseLayout>
+
+<style>
+  .overview { padding-block:var(--unit-7) var(--gap) }
+  .back { display:inline-flex; gap:var(--unit-3); align-items:center; min-height:44px; margin-bottom:var(--gap) }
+  :global([dir=rtl]) :is(.next,.back) span { transform:scaleX(-1) }
+  h1 { font-size:clamp(2.25rem,6vw,6.5rem); line-height:1.15; margin-block:var(--unit-4) }
+  h1 bdi { letter-spacing:-.05em }
+  .lead { max-width:58ch; width:100% }
+  .actions { flex-wrap:wrap; margin-top:var(--unit-6) }
+  .note { font-size:.9rem; margin-top:var(--unit-3) }
+  .story { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); padding-block:var(--space) }
+  h2 { font-size:var(--subheading); margin:0 0 var(--unit-3) }
+  ul { margin:0 }
+  .features li { padding-inline-start:var(--unit-6); position:relative; font-size:1.125rem; line-height:1.7 }
+  .features li::before { content:''; width:8px; height:8px; background:var(--primary); position:absolute; top:.7em; inset-inline-start:0; transform:rotate(45deg) }
+  .features li+li { margin-top:var(--unit-5) }
+  .next { border-top:var(--line); display:flex; flex-wrap:wrap; align-items:center; padding-block:var(--gap); font-size:var(--subheading); font-weight:700; gap:var(--unit-3) }
+  .next span { margin-inline-start:auto }
+  @media(max-width:760px) {
+    .story { grid-template-columns:1fr }
+    .next small { flex-basis:100% }
+    .button { flex-grow:1 }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { siteCopy, type Locale } from '../content/site';
+import { LanguageNav } from './LanguageNav';
+
+interface Props { locale: Locale; path?: string }
+const { locale, path = '' } = Astro.props;
+const c = siteCopy[locale];
+const target = locale === 'en' ? 'ar' : 'en';
+const home = path ? getRelativeLocaleUrl(locale) : '';
+const sections = ['work', 'services', 'lab', 'about', 'process'];
+---
+<header id="top">
+  <div class="wrap bar">
+    <div class="brand"><img src="/ea.svg" alt="EA" width="54" height="34"/>{c.name}</div>
+    <LanguageNav label={c.language} target={target} href={getRelativeLocaleUrl(target, path)} />
+    <nav class="desktop" aria-label={c.menu}>
+      {sections.map((id,i) => <a href={home + '#' + id}>{c.nav[i]}</a>)}
+    </nav>
+    <a class="button outline header-contact" href="#contact">
+      {c.contact} <span class="diagonal" aria-hidden="true">↑</span>
+    </a>
+    <details class="mobile">
+      <summary aria-label={c.menu}><i></i></summary>
+      <nav aria-label={c.menu}>
+        {sections.map((id,i) => <a href={home + '#' + id}>{c.nav[i]}</a>)}
+        <a href="#contact">{c.contact}</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile');
+  if (menu) {
+    menu.querySelector('nav')?.addEventListener('click', () => menu.open = false);
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    });
+    menu.addEventListener('focusout', event => {
+      if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+  }
+</script>

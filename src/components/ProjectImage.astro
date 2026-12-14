@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../content/projects';
+import type { Locale } from '../content/site';
+
+interface Props { project: Project; locale: Locale; full?: boolean }
+const { project, locale, full = false } = Astro.props;
+const image = project.image;
+---
+{image && (
+  <div class:list={['project-frame', { full }]}>
+    <Image
+      src={image}
+      alt={project[locale].imageAlt || project.name}
+      widths={[400, 560, 640, 880, 1200, 1600].filter(width => width < image.width).concat(image.width)}
+      sizes={full ? 'min(90vw, 1280px)' : '(max-width: 760px) 76.54vw, min(36vw, 552px)'}
+      format="webp"
+      quality={87}
+      loading={full ? 'eager' : 'lazy'}
+      fetchpriority={full ? 'high' : 'low'}
+    />
+  </div>
+)}
+<style>
+  .project-frame {
+    padding:7%;
+    position:relative;
+    display:grid;
+    align-items:center;
+    aspect-ratio:1.54;
+    border-radius:var(--radius);
+    overflow:clip;
+    background:
+      linear-gradient(135deg, transparent 45%, #ffffff08 45%,transparent 68%),
+      radial-gradient(ellipse at 20% 110%,color-mix(in srgb,var(--tone,var(--primary)) 42%,transparent),transparent 74%),
+      var(--surface);
+    border:var(--line);
+  }
+  .project-frame.full { padding:4%; aspect-ratio:auto }
+  img {
+    width:100%;
+    border-radius:var(--unit-2);
+    box-shadow:var(--shadow-deep);
+    transition:transform var(--slow) var(--ease);
+  }
+  .project-frame:not(.full) img {
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:auto;
+    max-width:86%;
+    max-height:86%;
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    :global(a:is(:hover,:focus-visible)) .project-frame img { transform:scale(1.045) }
+  }
+</style>

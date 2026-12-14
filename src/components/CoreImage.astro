@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import core from '../assets/core.webp';
+---
+<div class="sculpture" aria-hidden="true">
+  <Image
+    src={core}
+    alt=""
+    widths={[480, 640, 824, 960, 1280, 1600]}
+    sizes="(max-width: 760px) min(111.25vw, 560px), min(57.62vw, 884px)"
+    quality={85}
+    loading="eager"
+    fetchpriority="high"
+  />
+  <canvas width="1024" height="1024"></canvas>
+</div>
+
+<style>
+  canvas { position:absolute; inset:0; width:100%; height:100% }
+  @media (prefers-reduced-motion: reduce), (max-width: 899px) {
+    canvas { display:none }
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('.sculpture canvas');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 900px)');
+  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+
+  if (canvas && !device.connection?.saveData && (device.deviceMemory ?? 8) >= 4 &&
+      navigator.hardwareConcurrency >= 4 && 'WebGL2RenderingContext' in window) {
+    let visible = false;
+    let scene: { play: () => void; pause: () => void } | undefined;
+    let loading = false;
+
+    async function updateScene() {
+      if (!visible || document.hidden || !motion.matches) {
+        scene?.pause();
+        return;
+      }
+      if (scene) {
+        scene.play();
+      } else if (!loading && canvas) {
+        loading = true;
+        try {
+          const { createPaths } = await import('../animations/paths');
+          scene = createPaths(canvas);
+          if (scene) updateScene();
+        } catch {
+          // The responsive static render stays visible if the optional module cannot load.
+          canvas.hidden = true;
+        }
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateScene();
+    });
+    function syncMotion() {
+      if (motion.matches && canvas) {
+        observer.observe(canvas);
+      } else {
+        observer.disconnect();
+        visible = false;
+        scene?.pause();
+      }
+    }
+    if (document.readyState === 'complete') syncMotion();
+    else window.addEventListener('load', syncMotion, { once:true });
+    document.addEventListener('visibilitychange', updateScene);
+    motion.addEventListener('change', syncMotion);
+  }
+</script>

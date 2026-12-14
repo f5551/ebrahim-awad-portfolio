@@ -1,16 +1,24 @@
 ---
 import '../styles/global.css';
 
-import type { Locale } from '../content/site';
+import { getImage } from 'astro:assets';
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import core from '../assets/core.webp';
+import { siteCopy, type Locale } from '../content/site';
 
 interface Props {
   locale: Locale;
   direction: 'ltr' | 'rtl';
   title: string;
   description: string;
+  image?: ImageMetadata;
 }
 
-const { locale, direction, title, description } = Astro.props;
+const { locale, direction, title, description, image = core } = Astro.props;
+const path = Astro.url.pathname.replace(/^\/ar\//, '/');
+const shareImage = Astro.site && await getImage({
+  src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 88,
+});
 ---
 
 <!doctype html>
@@ -19,9 +27,47 @@ const { locale, direction, title, description } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content={siteCopy[locale].name} />
+    <meta property="og:site_name" content={siteCopy[locale].name} />
+    <meta property="og:type" content={path === '/' ? 'website' : 'article'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {Astro.site && shareImage && (
+      <>
+        <link rel="canonical" href={getAbsoluteLocaleUrl(locale, path)} />
+        <link rel="alternate" hreflang="ar" href={getAbsoluteLocaleUrl('ar', path)} />
+        <link rel="alternate" hreflang="en" href={getAbsoluteLocaleUrl('en', path)} />
+        <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en', path)} />
+        <meta property="og:url" content={getAbsoluteLocaleUrl(locale, path)} />
+        <meta property="og:image" content={new URL(shareImage.src, Astro.site).href} />
+        <meta property="og:image:alt" content={title} />
+      </>
+    )}
+    <link rel="icon" type="image/svg+xml" href="/ea.svg" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
+      href="/fonts/space-grotesk-latin-wght-normal.woff2" />
+    {locale === 'ar' && [400, 700].map(weight => (
+      <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
+        href={`/fonts/ibm-plex-sans-arabic-arabic-${weight}-normal.woff2`} />
+    ))}
     <title>{title}</title>
   </head>
   <body>
     <slot />
+    <script>
+      // Animate each element once on entry. Unobserved content stays fully visible.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            if (entry.boundingClientRect.top > 0) entry.target.classList.add('arriving');
+          }
+        });
+        document.querySelectorAll('.block-section h2, .project, #services article, #process li, .story > div')
+          .forEach(element => observer.observe(element));
+      }
+    </script>
   </body>
 </html>

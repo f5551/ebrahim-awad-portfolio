@@ -1,0 +1,22 @@
+---
+import CoreImage from './CoreImage.astro';
+import { siteCopy, type Locale } from '../content/site';
+
+interface Props { locale: Locale }
+const c = siteCopy[Astro.props.locale];
+---
+<div class="hero-frame">
+  <section class="hero wrap">
+    <div class="intro">
+      <p class="eyebrow">{c.role}</p>
+      <h1>{c.title[0]} <span>{c.title[1]}</span></h1>
+      <p class="lead">{c.intro}</p>
+      <div class="actions">
+        <a class="button primary" href="#work">{c.explore} <span aria-hidden="true">↓</span></a>
+        <a class="button outline" href="#contact">{c.contact} <span class="diagonal" aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+    <CoreImage />
+    <a class="scroll" href="#work"><i></i>{c.scroll}</a>
+  </section>
+</div>

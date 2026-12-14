@@ -9,7 +9,11 @@ permissions:
 
 jobs:
   foundation:
-    name: Astro, TypeScript and Playwright
+    name: Astro, TypeScript and Playwright (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -27,7 +31,11 @@ jobs:
         run: npm ci --engine-strict
       - name: Check Astro and TypeScript
         run: npm run check
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Type-check scripts and tests
+        run: npx tsc --noEmit
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Build and run Playwright
-        run: npm test
+        env:
+          PLAYWRIGHT_ALL_BROWSERS: '1'
+        run: npm test -- --project=${{ matrix.browser }}
