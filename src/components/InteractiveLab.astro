@@ -104,8 +104,6 @@ const simulations = Object.entries(copy.simulations);
   .lab-heading h2 { margin: 0 }
   .lab-heading p { max-width: 52ch; font-size: 1rem }
   .lab-console {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 405px;
     --inset: clamp(1.25rem, 3.3vw, 3.5rem);
     --signal: color-mix(in srgb, var(--primary) 45%, var(--surface));
     border: var(--line);
@@ -237,7 +235,6 @@ const simulations = Object.entries(copy.simulations);
     from { opacity: .3; transform: translateY(5px) }
   }
   @media (max-width: 850px) {
-    .lab-console { contain-intrinsic-block-size: auto 620px }
     .lab-heading { flex-direction: column; align-items: start }
     .lab-pane { grid-template-columns: 1fr }
     .lab-path { border-inline-start: 0; border-top: var(--line) }

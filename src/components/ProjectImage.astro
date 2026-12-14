@@ -12,8 +12,8 @@ const image = project.image;
     <Image
       src={image}
       alt={project[locale].imageAlt || project.name}
-      widths={[400, 640, 880, 1200, 1600].filter(width => width < image.width).concat(image.width)}
-      sizes={full ? 'min(90vw, 1280px)' : '(max-width: 760px) 82vw, min(40vw, 620px)'}
+      widths={[400, 560, 640, 880, 1200, 1600].filter(width => width < image.width).concat(image.width)}
+      sizes={full ? 'min(90vw, 1280px)' : '(max-width: 760px) 76.54vw, min(36vw, 552px)'}
       format="webp"
       quality={87}
       loading={full ? 'eager' : 'lazy'}
@@ -43,7 +43,6 @@ const image = project.image;
     box-shadow:var(--shadow-deep);
     transition:transform var(--slow) var(--ease);
   }
-  .project-frame:not(.full) { content-visibility:auto }
   .project-frame:not(.full) img {
     position:absolute;
     inset:0;

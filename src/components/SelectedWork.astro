@@ -18,7 +18,9 @@ const c = siteCopy[locale];
           <small id={`category-${project.slug}`}>{project[locale].category}</small>
           <h3 id={project.slug}>
             <bdi lang="en">{project.name}</bdi>
-            <span aria-hidden="true" class="diagonal">↑</span>
+            <svg class="diagonal" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+              <path d="M11 20V2m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
           </h3>
         </a>
         <p>{project[locale].summary}</p>
@@ -48,7 +50,7 @@ const c = siteCopy[locale];
   .project > a { display:block }
   small { display:block; margin-block:var(--unit-5) var(--unit-2) }
   h3 { display:flex; justify-content:space-between; gap:var(--unit-3); margin-bottom:var(--unit-3); align-items:center }
-  .diagonal { font-size:1.5rem; font-weight:400 }
+  .diagonal { flex-shrink:0 }
   .project-actions { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 var(--unit-6); margin-top:var(--unit-2) }
   summary { display:flex; align-items:center; min-height:44px; color:var(--muted) }
   summary::after { content:'+'; margin-inline-start:var(--unit-2) }

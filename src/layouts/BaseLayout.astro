@@ -55,5 +55,19 @@ const shareImage = Astro.site && await getImage({
   </head>
   <body>
     <slot />
+    <script>
+      // Animate each element once on entry. Unobserved content stays fully visible.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            if (entry.boundingClientRect.top > 0) entry.target.classList.add('arriving');
+          }
+        });
+        document.querySelectorAll('.block-section h2, .project, #services article, #process li, .story > div')
+          .forEach(element => observer.observe(element));
+      }
+    </script>
   </body>
 </html>
