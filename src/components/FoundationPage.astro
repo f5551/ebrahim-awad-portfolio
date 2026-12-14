@@ -1,23 +1,66 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-
 import { siteCopy, type Locale } from '../content/site';
+import Hero from './Hero.astro';
+import SelectedWork from './SelectedWork.astro';
+import CoreImage from './CoreImage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LanguageNav } from './LanguageNav';
 
-interface Props {
-  locale: Locale;
-}
-
+interface Props { locale: Locale }
 const { locale } = Astro.props;
-const copy = siteCopy[locale];
-const target: Locale = locale === 'en' ? 'ar' : 'en';
+const c = siteCopy[locale];
+const target = locale === 'en' ? 'ar' : 'en';
+const sections = ['work', 'services', 'lab', 'about', 'process'];
+const profile = 'https://github.com/f5551';
 ---
-
-<BaseLayout locale={locale} direction={copy.direction} title={copy.name} description={copy.status}>
-  <main class="mx-auto w-full max-w-3xl space-y-4 px-6 py-16 text-start">
-    <h1 class="text-3xl font-semibold">{copy.name}</h1>
-    <p>{copy.status}</p>
-    <LanguageNav label={copy.languageNavigation} target={target} href={getRelativeLocaleUrl(target)} />
+<BaseLayout locale={locale} direction={c.direction} title={c.name + ' — ' + c.role} description={c.intro}>
+  <header id="top">
+    <div class="wrap bar">
+      <div class="brand"><img src="/ea.svg" alt="EA" width="54" height="34"/>{c.name}</div>
+      <LanguageNav label={c.language} target={target} href={getRelativeLocaleUrl(target)} />
+      <nav class="desktop">{sections.map((id,i) => <a href={'#'+id}>{c.nav[i]}</a>)}</nav>
+      <a class="button outline header-contact" href="#contact">{c.contact} <span class="diagonal" aria-hidden="true">↑</span></a>
+      <details class="mobile">
+        <summary aria-label={c.menu}><i></i></summary>
+        <nav>{sections.map((id,i) => <a href={'#'+id}>{c.nav[i]}</a>)}<a href="#contact">{c.contact}</a></nav>
+      </details>
+    </div>
+  </header>
+  <main class="text-start">
+    <Hero locale={locale} />
+    <SelectedWork locale={locale} />
+    <section id="services" class="wrap block-section split">
+      <h2>{c.nav[1]}</h2>
+      <div>{c.services.map(([name,benefit]) => <article><h3>{name}</h3><p>{benefit}</p></article>)}</div>
+    </section>
+    <section class="wrap lab" id="lab">
+      <CoreImage />
+      <small>{c.soon}</small><h2>{c.lab}</h2><p>{c.labText}</p>
+    </section>
+    <section class="wrap block-section split" id="about">
+      <div><h2>{c.about}</h2><img src="/ea.svg" class="mark" alt="" width="220" height="138"/></div>
+      <div><p class="bio">{c.bio}</p><h3>{c.stack}</h3>
+        <ul dir="ltr">{['TypeScript','React','Astro','Tailwind CSS','Playwright'].map(name => <li>{name}</li>)}</ul>
+      </div>
+    </section>
+    <section class="wrap block-section" id="process">
+      <h2>{c.process}</h2>
+      <ol>{c.stages.map((stage,i) => <li><small>0{i+1}</small>{stage}</li>)}</ol>
+    </section>
+    <section id="contact" class="wrap block-section">
+      <h2>{c.invitation}</h2><a class="button primary" href={profile}>{c.profile} <span class="diagonal" aria-hidden="true">↑</span></a>
+    </section>
   </main>
+  <footer class="wrap bar"><b>{c.name}</b><a href="#top">{c.top} ↑</a></footer>
 </BaseLayout>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile');
+  menu?.querySelector('nav')?.addEventListener('click', () => menu.open = false);
+  menu?.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+</script>

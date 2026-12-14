@@ -1,0 +1,23 @@
+---
+import { siteCopy, type Locale } from '../content/site';
+
+interface Props { locale: Locale }
+const c = siteCopy[Astro.props.locale];
+---
+<section class="wrap block-section" id="work">
+  <h2>{c.work}</h2>
+  <div class="projects">
+    {c.projects.map(([name,problem,solution,stack]) => (
+      <details class="project">
+        <summary>
+          <div class="art" aria-hidden="true">{Array.from({length:24},(_,j) => <i style={'--i:'+j}></i>)}</div>
+          <small>{c.concept}</small>
+          <h3>{name}<span aria-hidden="true">+</span></h3>
+        </summary>
+        <p><b>{c.problem}</b> {problem}</p>
+        <p><b>{c.solution}</b> {solution}</p>
+        <p dir="ltr">{stack}</p>
+      </details>
+    ))}
+  </div>
+</section>

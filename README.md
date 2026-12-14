@@ -2,7 +2,7 @@
 
 Personal portfolio showcasing AI projects, intelligent agents, retrieval-augmented generation (RAG), business automation services, and software development.
 
-The foundation provides static pages in English (`/`, LTR) and Arabic (`/ar/`, RTL). Visual identity, portfolio content, animation, and 3D are planned for later phases.
+The foundation provides static pages in English (`/`, LTR) and Arabic (`/ar/`, RTL). The first visual prototype uses self-hosted Space Grotesk and IBM Plex Sans Arabic under SIL OFL 1.1 (licenses in public/fonts). The project concepts and EA monogram are provisional.
 
 ## Setup and development
 
